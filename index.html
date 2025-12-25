@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>丹丹老師課程計時器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .main-container {
+            display: flex;
+            gap: 50px;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .time-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .time-input input {
+            width: 70px;
+            padding: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .time-input input:focus {
+            border-color: #48dbfb;
+        }
+
+        .time-input label {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .presets {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .preset-btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .preset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .preset-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Digital Display */
+        .digital-display {
+            font-size: 8rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 40px 60px;
+            border-radius: 25px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            text-shadow: 0 0 30px rgba(72, 219, 251, 0.8);
+            color: #48dbfb;
+            min-width: 380px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .digital-display.warning {
+            color: #feca57;
+            text-shadow: 0 0 20px rgba(254, 202, 87, 0.8);
+            border-color: rgba(254, 202, 87, 0.5);
+        }
+
+        .digital-display.danger {
+            color: #ff6b6b;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 1);
+            border-color: rgba(255, 107, 107, 0.5);
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.6);
+        }
+
+        .pause-btn {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(253, 203, 110, 0.4);
+        }
+
+        .pause-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(253, 203, 110, 0.6);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(162, 155, 254, 0.4);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(162, 155, 254, 0.6);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Time's up overlay */
+        .times-up {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 107, 107, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .times-up.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .times-up-content {
+            text-align: center;
+            animation: bounce 0.5s ease infinite;
+        }
+
+        .times-up h1 {
+            font-size: 5rem;
+            margin-bottom: 30px;
+        }
+
+        .times-up button {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            background: white;
+            color: #ff6b6b;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+
+        .times-up button:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* YouTube Section */
+        .youtube-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .youtube-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .youtube-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .youtube-input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .youtube-input:focus {
+            border-color: #ff6b6b;
+        }
+
+        .youtube-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .load-btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .load-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 20px auto;
+            padding-bottom: 157.5px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .video-container iframe,
+        .video-container > div {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .video-placeholder svg {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .video-placeholder span {
+            font-size: 0.8rem;
+        }
+
+        .music-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .music-btn {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .music-btn.play {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+
+        .music-btn.pause {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+        }
+
+        .music-btn.stop {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+        }
+
+        .music-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .music-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .volume-control label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #48dbfb;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .playlist {
+            margin-top: 15px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .playlist-item.active {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .playlist-item .title {
+            flex: 1;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .playlist-item .remove-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 5px;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .playlist-item .remove-btn:hover {
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .youtube-section {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .digital-display {
+                font-size: 4rem;
+                padding: 25px 35px;
+                min-width: 220px;
+            }
+
+            .control-btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">丹丹老師課程使用</h1>
+
+    <div class="main-container">
+        <!-- Timer Section -->
+        <div class="timer-section">
+            <div class="digital-display" id="digitalDisplay">05:00</div>
+
+            <div class="controls">
+                <button class="control-btn start-btn" id="startBtn" onclick="startTimer()">開始</button>
+                <button class="control-btn pause-btn" id="pauseBtn" onclick="pauseTimer()" disabled>暫停</button>
+                <button class="control-btn reset-btn" id="resetBtn" onclick="resetTimer()">重置</button>
+            </div>
+
+            <div class="input-section">
+                <div class="time-input">
+                    <input type="number" id="minutes" min="0" max="99" value="5" placeholder="分">
+                    <label>分</label>
+                    <input type="number" id="seconds" min="0" max="59" value="0" placeholder="秒">
+                    <label>秒</label>
+                </div>
+            </div>
+
+            <div class="presets">
+                <button class="preset-btn" onclick="setPreset(5, 0)">5 分鐘</button>
+                <button class="preset-btn" onclick="setPreset(3, 0)">3 分鐘</button>
+                <button class="preset-btn" onclick="setPreset(1, 30)">90 秒</button>
+                <button class="preset-btn" onclick="setPreset(1, 0)">1 分鐘</button>
+                <button class="preset-btn" onclick="setPreset(0, 30)">30 秒</button>
+            </div>
+        </div>
+
+        <!-- YouTube Section -->
+        <div class="youtube-section">
+            <h2>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+                背景音樂
+            </h2>
+
+            <div class="youtube-input-group">
+                <input type="text" class="youtube-input" id="youtubeUrl" placeholder="貼上 YouTube 連結...">
+                <button class="load-btn" onclick="loadVideo()">載入</button>
+            </div>
+
+            <div class="video-container" id="videoContainer">
+                <div class="video-placeholder" id="videoPlaceholder">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                    <span>貼上 YouTube 連結開始播放</span>
+                </div>
+            </div>
+
+            <div class="music-controls">
+                <button class="music-btn play" id="playBtn" onclick="playVideo()" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    播放
+                </button>
+                <button class="music-btn pause" id="pauseBtn2" onclick="pauseVideo()" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                    暫停
+                </button>
+                <button class="music-btn stop" id="stopBtn" onclick="stopVideo()" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M6 6h12v12H6z"/>
+                    </svg>
+                    停止
+                </button>
+            </div>
+
+            <div class="volume-control">
+                <label>音量</label>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="50" onchange="setVolume(this.value)">
+                <span id="volumeValue">50%</span>
+            </div>
+
+            <div class="playlist" id="playlist"></div>
+        </div>
+    </div>
+
+    <div class="times-up" id="timesUp">
+        <div class="times-up-content">
+            <h1>時間到！</h1>
+            <button onclick="dismissTimesUp()">確定</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== Timer Functions ====================
+        let audioContext = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBeep(frequency, duration, type = 'sine', volume = 0.3) {
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+
+            gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playWarningSound() {
+            playBeep(600, 0.15, 'sine', 0.4);
+            setTimeout(() => playBeep(400, 0.15, 'sine', 0.4), 150);
+        }
+
+        function playCountdownSound(secondsLeft) {
+            const baseFreq = 400 + (10 - secondsLeft) * 80;
+            const volume = 0.3 + (10 - secondsLeft) * 0.05;
+            playBeep(baseFreq, 0.1, 'square', volume);
+
+            if (secondsLeft <= 3) {
+                setTimeout(() => playBeep(baseFreq * 1.5, 0.08, 'sawtooth', volume), 100);
+            }
+        }
+
+        function playTimesUpSound() {
+            const frequencies = [523, 659, 784, 1047];
+            frequencies.forEach((freq, i) => {
+                setTimeout(() => playBeep(freq, 0.3, 'sine', 0.4), i * 100);
+            });
+        }
+
+        // Timer variables
+        let totalSeconds = 300;
+        let remainingSeconds = 300;
+        let timerInterval = null;
+        let isRunning = false;
+        let isPaused = false;
+        let warningPlayed = false;
+
+        const digitalDisplay = document.getElementById('digitalDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const minutesInput = document.getElementById('minutes');
+        const secondsInput = document.getElementById('seconds');
+        const timesUpOverlay = document.getElementById('timesUp');
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            digitalDisplay.textContent = formatTime(remainingSeconds);
+
+            digitalDisplay.classList.remove('warning', 'danger');
+
+            if (remainingSeconds <= 10 && remainingSeconds > 0) {
+                digitalDisplay.classList.add('danger');
+            } else if (remainingSeconds <= 30 && remainingSeconds > 0) {
+                digitalDisplay.classList.add('warning');
+            }
+        }
+
+        function setPreset(minutes, seconds) {
+            minutesInput.value = minutes;
+            secondsInput.value = seconds;
+            totalSeconds = minutes * 60 + seconds;
+            remainingSeconds = totalSeconds;
+            warningPlayed = false;
+            updateDisplay();
+
+            if (isRunning) {
+                stopTimer();
+            }
+        }
+
+        function getInputTime() {
+            const mins = parseInt(minutesInput.value) || 0;
+            const secs = parseInt(secondsInput.value) || 0;
+            return mins * 60 + secs;
+        }
+
+        function startTimer() {
+            initAudio();
+
+            if (!isRunning) {
+                if (!isPaused) {
+                    totalSeconds = getInputTime();
+                    remainingSeconds = totalSeconds;
+                    warningPlayed = false;
+                }
+
+                if (remainingSeconds <= 0) {
+                    return;
+                }
+
+                isRunning = true;
+                isPaused = false;
+
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                minutesInput.disabled = true;
+                secondsInput.disabled = true;
+
+                timerInterval = setInterval(tick, 1000);
+            }
+        }
+
+        function tick() {
+            remainingSeconds--;
+            updateDisplay();
+
+            if (remainingSeconds === 30 && !warningPlayed) {
+                playWarningSound();
+                warningPlayed = true;
+            }
+
+            if (remainingSeconds <= 10 && remainingSeconds > 0) {
+                playCountdownSound(remainingSeconds);
+            }
+
+            if (remainingSeconds <= 0) {
+                stopTimer();
+                playTimesUpSound();
+                timesUpOverlay.classList.add('show');
+            }
+        }
+
+        function pauseTimer() {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                isPaused = true;
+
+                startBtn.disabled = false;
+                startBtn.textContent = '繼續';
+                pauseBtn.disabled = true;
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = false;
+
+            startBtn.disabled = false;
+            startBtn.textContent = '開始';
+            pauseBtn.disabled = true;
+            minutesInput.disabled = false;
+            secondsInput.disabled = false;
+        }
+
+        function resetTimer() {
+            stopTimer();
+            totalSeconds = getInputTime();
+            remainingSeconds = totalSeconds;
+            warningPlayed = false;
+            updateDisplay();
+
+            digitalDisplay.classList.remove('warning', 'danger');
+        }
+
+        function dismissTimesUp() {
+            timesUpOverlay.classList.remove('show');
+            resetTimer();
+        }
+
+        updateDisplay();
+
+        minutesInput.addEventListener('change', () => {
+            if (!isRunning && !isPaused) {
+                totalSeconds = getInputTime();
+                remainingSeconds = totalSeconds;
+                updateDisplay();
+            }
+        });
+
+        secondsInput.addEventListener('change', () => {
+            if (!isRunning && !isPaused) {
+                if (parseInt(secondsInput.value) > 59) {
+                    secondsInput.value = 59;
+                }
+                totalSeconds = getInputTime();
+                remainingSeconds = totalSeconds;
+                updateDisplay();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                if (isRunning) {
+                    pauseTimer();
+                } else {
+                    startTimer();
+                }
+            } else if (e.code === 'Escape') {
+                if (timesUpOverlay.classList.contains('show')) {
+                    dismissTimesUp();
+                } else {
+                    resetTimer();
+                }
+            }
+        });
+
+        // ==================== YouTube Functions ====================
+        let player = null;
+        let isPlayerReady = false;
+        const playlist = [];
+
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            // API ready
+        }
+
+        function extractVideoId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+                /youtube\.com\/watch\?.*v=([^&\n?#]+)/
+            ];
+
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        function loadVideo() {
+            const urlInput = document.getElementById('youtubeUrl');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                alert('請輸入 YouTube 連結');
+                return;
+            }
+
+            const videoId = extractVideoId(url);
+            if (!videoId) {
+                alert('無效的 YouTube 連結');
+                return;
+            }
+
+            document.getElementById('videoPlaceholder').style.display = 'none';
+
+            if (player) {
+                player.loadVideoById(videoId);
+            } else {
+                const container = document.getElementById('videoContainer');
+                const playerDiv = document.createElement('div');
+                playerDiv.id = 'ytPlayer';
+                container.appendChild(playerDiv);
+
+                player = new YT.Player('ytPlayer', {
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: 1,
+                        controls: 1,
+                        rel: 0,
+                        modestbranding: 1
+                    },
+                    events: {
+                        onReady: onPlayerReady,
+                        onStateChange: onPlayerStateChange
+                    }
+                });
+            }
+
+            addToPlaylist(videoId, url);
+            urlInput.value = '';
+        }
+
+        function onPlayerReady(event) {
+            isPlayerReady = true;
+            document.getElementById('playBtn').disabled = false;
+            document.getElementById('pauseBtn2').disabled = false;
+            document.getElementById('stopBtn').disabled = false;
+
+            const volume = document.getElementById('volumeSlider').value;
+            player.setVolume(volume);
+        }
+
+        function onPlayerStateChange(event) {
+            // Handle state changes if needed
+        }
+
+        function playVideo() {
+            if (player && isPlayerReady) {
+                player.playVideo();
+            }
+        }
+
+        function pauseVideo() {
+            if (player && isPlayerReady) {
+                player.pauseVideo();
+            }
+        }
+
+        function stopVideo() {
+            if (player && isPlayerReady) {
+                player.stopVideo();
+            }
+        }
+
+        function setVolume(value) {
+            document.getElementById('volumeValue').textContent = value + '%';
+            if (player && isPlayerReady) {
+                player.setVolume(value);
+            }
+        }
+
+        function addToPlaylist(videoId, url) {
+            if (playlist.find(item => item.videoId === videoId)) return;
+
+            const item = { videoId, url, title: `影片 ${playlist.length + 1}` };
+            playlist.push(item);
+            renderPlaylist();
+
+            fetchVideoTitle(videoId, playlist.length - 1);
+        }
+
+        function fetchVideoTitle(videoId, index) {
+            fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.title) {
+                        playlist[index].title = data.title;
+                        renderPlaylist();
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function renderPlaylist() {
+            const container = document.getElementById('playlist');
+            container.innerHTML = playlist.map((item, index) => `
+                <div class="playlist-item" onclick="playFromPlaylist('${item.videoId}')">
+                    <span class="title">${item.title}</span>
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeFromPlaylist(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function playFromPlaylist(videoId) {
+            if (player && isPlayerReady) {
+                player.loadVideoById(videoId);
+            }
+        }
+
+        function removeFromPlaylist(index) {
+            playlist.splice(index, 1);
+            renderPlaylist();
+        }
+
+        document.getElementById('youtubeUrl').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadVideo();
+            }
+        });
+    </script>
+</body>
+</html>
